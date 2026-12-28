@@ -18,8 +18,8 @@ jobs:
 
       - name: Ayar Dosyasini Olustur ve APK Derle
         run: |
-          # Konteyner icindeki bozuk 38.0.0rc2 hedefini 34.0.0 olarak degistir:
-          grep -rl "38.0.0rc2" /usr /opt /home /root 2>/dev/null | xargs -r sed -i 's/38.0.0rc2/34.0.0/g'
+          # Buildozer'in dinamik olarak 38.0.0rc2 secmesini engelleyip 34.0.0'a sabitle:
+          python3 -c 'import re, buildozer.targets.android as a; p = a.__file__; t = open(p).read(); open(p, "w").write(re.sub(r"build-tools;\{[^}]*\}", "build-tools;34.0.0", t))'
           rm -f buildozer.spec
           yes | buildozer init
           sed -i 's/title = My Application/title = Yapay Zeka Asistanim/g' buildozer.spec
