@@ -16,6 +16,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Ayar Dosyasini Olustur ve APK Derle
+        env:
+          BUILDOZER_WARN_ON_ROOT: "0"
         run: |
           python3 -c 'import re, buildozer.targets.android as a; p = a.__file__; t = open(p).read(); open(p, "w").write(re.sub(r"build-tools;\{[^}]*\}", "build-tools;34.0.0", t))'
           rm -f buildozer.spec
