@@ -17,10 +17,20 @@ jobs:
 
       - name: Ayar Dosyasini Olustur ve APK Derle
         run: |
-          # 1. Root uyarisini ve 38.0.0rc2 hatasini dogrudan Buildozer kodundan sil:
-          python3 -c 'import buildozer, re, buildozer.targets.android as a; p1 = buildozer.__file__; open(p1, "w").write(open(p1).read().replace("def check_root(self):", "def check_root(self):\n        return")); p2 = a.__file__; open(p2, "w").write(re.sub(r"build-tools;\{[^}]*\}", "build-tools;34.0.0", open(p2).read()))'
+          python3 - << 'EOF'
+          import re, buildozer, buildozer.targets.android as a
           
-          # 2. Ayar dosyasini olustur ve duzenle:
+          p1 = buildozer.__file__
+          t1 = open(p1).read()
+          t1 = t1.replace("input('Are you sure you want to continue [y/n]? ')", "'y'")
+          open(p1, "w").write(t1)
+          
+          p2 = a.__file__
+          t2 = open(p2).read()
+          t2 = re.sub(r"build-tools;\{[^}]*\}", "build-tools;34.0.0", t2)
+          open(p2, "w").write(t2)
+          EOF
+          
           rm -f buildozer.spec
           buildozer init
           sed -i 's/title = My Application/title = Yapay Zeka Asistanim/g' buildozer.spec
@@ -32,7 +42,6 @@ jobs:
           sed -i 's/android.archs = arm64-v8a, armeabi-v7a/android.archs = arm64-v8a/g' buildozer.spec
           echo "android.accept_sdk_license = True" >> buildozer.spec
           
-          # 3. APK derlemesini baslat:
           buildozer -v android debug
 
       - name: APK Dosyasini Yukle
