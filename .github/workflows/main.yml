@@ -23,17 +23,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
 
-      - name: Buildozer Kur ve Yamala
+      - name: Buildozer Kur ve Tam Yamala
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install buildozer cython==0.29.36
-          # Buildozer'in bozuk 38.0.0rc2 hedefini 34.0.0 olarak degistir:
-          find /opt/hostedtoolcache -name "android.py" -exec sed -i 's/38.0.0rc2/34.0.0/g' {} +
-          find ~/.local -name "android.py" -exec sed -i 's/38.0.0rc2/34.0.0/g' {} +
+          python3 -m pip install buildozer==1.5.0 cython==0.29.36
+          # Sistemdeki tum python dosyalarinda 38.0.0rc2 gecen yerleri 34.0.0 yap:
+          sudo grep -rl "38.0.0rc2" /opt/hostedtoolcache /home/runner 2>/dev/null | xargs -r sudo sed -i 's/38.0.0rc2/34.0.0/g'
 
       - name: Ayar Dosyasini Olustur ve APK Derle
+        env:
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
         run: |
-          export PATH=$PATH:~/.local/bin
+          export PATH=$JAVA_HOME/bin:$PATH:~/.local/bin
           rm -f buildozer.spec
           yes | python3 -m buildozer init
           sed -i 's/title = My Application/title = Yapay Zeka Asistanim/g' buildozer.spec
