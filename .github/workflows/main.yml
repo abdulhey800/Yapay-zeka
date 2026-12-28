@@ -25,21 +25,23 @@ jobs:
 
       - name: Buildozer Kur
         run: |
-          pip install --upgrade pip
-          pip install buildozer cython==0.29.36
+          python3 -m pip install --upgrade pip
+          python3 -m pip install buildozer cython==0.29.36
 
       - name: Ayar Dosyasini Olustur ve APK Derle
         run: |
+          export PATH=$PATH:~/.local/bin
           rm -f buildozer.spec
-          yes | buildozer init
+          yes | python3 -m buildozer init
           sed -i 's/title = My Application/title = Yapay Zeka Asistanim/g' buildozer.spec
           sed -i 's/package.name = myapp/package.name = yapayzekaasistanim/g' buildozer.spec
           sed -i 's/requirements = python3,kivy/requirements = python3,kivy,gTTS,requests,urllib3,certifi,charset-normalizer,idna/g' buildozer.spec
           sed -i 's/#android.permissions = INTERNET/android.permissions = INTERNET/g' buildozer.spec
-          yes | buildozer -v android debug
+          yes | python3 -m buildozer -v android debug
 
       - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
         with:
           name: YapayZekaAsistanim-APK
           path: bin/*.apk
+
