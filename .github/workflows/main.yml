@@ -28,8 +28,14 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
-      - name: APK Derle
+      - name: Ayar Dosyasini Olustur ve APK Derle
         run: |
+          rm -f buildozer.spec
+          yes | buildozer init
+          sed -i 's/title = My Application/title = Yapay Zeka Asistanim/g' buildozer.spec
+          sed -i 's/package.name = myapp/package.name = yapayzekaasistanim/g' buildozer.spec
+          sed -i 's/requirements = python3,kivy/requirements = python3,kivy,gTTS,requests,urllib3,certifi,charset-normalizer,idna/g' buildozer.spec
+          sed -i 's/#android.permissions = INTERNET/android.permissions = INTERNET/g' buildozer.spec
           yes | buildozer -v android debug
 
       - name: APK Dosyasini Yukle
